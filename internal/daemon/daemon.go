@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"os"
 	"strings"
 	"time"
 
@@ -32,7 +33,33 @@ type Daemon struct {
 	Now       func() time.Time
 	Log       *log.Logger
 
+	// ConfigPath is watched: the service is rebuilt when the file changes (so the Keychain is
+	// read once, not on every tick). Empty: rebuild on every tick.
+	ConfigPath string
+
 	lastErr map[string]string
+	svc     *tasks.Service
+	cfgMod  time.Time
+}
+
+// service returns the cached service, rebuilt when the config file changed or the last setup failed.
+func (d *Daemon) service() (*tasks.Service, error) {
+	var mod time.Time
+	if d.ConfigPath != "" {
+		if fi, err := os.Stat(d.ConfigPath); err == nil {
+			mod = fi.ModTime()
+		}
+	}
+	if d.svc != nil && d.ConfigPath != "" && mod.Equal(d.cfgMod) {
+		return d.svc, nil
+	}
+	svc, err := d.NewService()
+	if err != nil {
+		d.svc = nil
+		return nil, err
+	}
+	d.svc, d.cfgMod = svc, mod
+	return svc, nil
 }
 
 // Run loops until ctx ends. Errors (offline, not logged in) are logged once and retried.
@@ -53,7 +80,7 @@ func (d *Daemon) Run(ctx context.Context) error {
 
 // Tick polls if the poll interval has passed and nudges if one is due.
 func (d *Daemon) Tick(ctx context.Context) {
-	svc, err := d.NewService()
+	svc, err := d.service()
 	d.logErr("setup", err)
 	if err != nil {
 		return

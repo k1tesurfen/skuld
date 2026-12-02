@@ -414,3 +414,23 @@ func (s *Service) Find(ctx context.Context, id string) (Task, error) {
 	}
 	return FromPage(sch, p), nil
 }
+
+// Fetch reads a task fresh from Notion and updates the cache with it.
+func (s *Service) Fetch(ctx context.Context, id string) (Task, error) {
+	sch, err := s.Schema(ctx, SchemaMaxAge)
+	if err != nil {
+		return Task{}, err
+	}
+	p, err := s.API.Page(ctx, id)
+	if err != nil {
+		return Task{}, err
+	}
+	if p.InTrash || p.Archived {
+		return Task{}, fmt.Errorf("page %s is in the trash", id)
+	}
+	if _, _, ok := p.Prop(sch.Status.ID); !ok {
+		return Task{}, fmt.Errorf("page %s is not a task of %q", id, sch.Name)
+	}
+	t := FromPage(sch, p)
+	return t, s.store(t, p)
+}

@@ -129,6 +129,7 @@ func daemonRunCmd() *cobra.Command {
 			d := &daemon.Daemon{
 				NewService: newService,
 				NewSender:  newNotifier,
+				ConfigPath: config.Path(),
 				Store:      store.New(),
 				Now:        time.Now,
 				Log:        log.New(os.Stderr, "", log.LstdFlags),

@@ -67,7 +67,8 @@ func view(ctx context.Context, svc *tasks.Service) (tasks.View, error) {
 
 // resolve finds the task a reference means (see tasks.View.Resolve). The cache is tried first;
 // if it doesn't know the reference, the list is refreshed. With several matches a picker opens
-// (terminal) or the candidates are listed (pipe). The task is then loaded fresh from Notion.
+// (terminal) or the candidates are listed (pipe). The task is then read fresh from Notion, so
+// writes and undo hints start from its current values.
 func resolve(ctx context.Context, svc *tasks.Service, ref string) (tasks.Task, error) {
 	v, err := svc.View()
 	if err != nil {
@@ -89,7 +90,7 @@ func resolve(ctx context.Context, svc *tasks.Service, ref string) (tasks.Task, e
 		}
 		m.ID = id
 	}
-	return svc.Find(ctx, m.ID)
+	return svc.Fetch(ctx, m.ID)
 }
 
 func pick(v tasks.View, ref string, cands []tasks.Task) (string, error) {
