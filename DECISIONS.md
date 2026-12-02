@@ -69,3 +69,17 @@ turned out wrong). One line each: decision — reason.
 - `o` runs `open <page url>` — macOS hands it to the Notion app if it's set to open links, else the browser.
 - The content pane moves a block cursor (j/k) and space toggles only to-dos — simplest model that matches the plan; other blocks are read-only.
 - With `E`, Erledigt tasks are appended (muted) below the open ones instead of a separate view — one list.
+
+## Phase 6 (watcher, notifications)
+
+- The LaunchAgent is labelled `skuld.daemon` (no account prefix) — there is one Notion account; moco needed the subdomain, skuld doesn't.
+- The plist sets `PATH=/opt/homebrew/bin:…` and nothing else — the spike showed herdr needs no `HERDR_*` variables from a clean environment.
+- herdr's JSON answer decides success (`shown: true`); when it didn't show the toast (e.g. rate limited) skuld falls back to a macOS notification — exit code 0 alone means nothing.
+- macOS notifications go through `osascript` with title/body passed as arguments — no helper app, no AppleScript injection.
+- Several new tasks in one poll become one toast ("3 new tasks" + titles) — herdr rate-limits rapid toasts and it's calmer.
+- Tasks created by me (in Notion or via skuld) never trigger a toast; a task that leaves my list and comes back does — it is on my plate again.
+- The creator's name appears in the toast only if skuld has seen that person in a people property — PATs can't look up users.
+- The nudge only fires when there are open tasks, and the first one of the day comes at the start of the window — a nudge with nothing to pick is noise.
+- The watcher loop wakes every 30 s and re-reads the config each time — edits to `[watcher]`/`[notify]` apply without a restart.
+- Each poll also refreshes the TUI cache — the next `skuld` start is current.
+- `skuld daemon test` sends a test notification through the configured channel — to check herdr/sound without waiting for a task.

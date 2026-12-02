@@ -247,8 +247,18 @@ func (s *Service) Create(ctx context.Context, title string) (Task, error) {
 	if err := s.store(t, p); err != nil {
 		return t, err
 	}
-	// I created it, so it's not "new" to me.
-	return t, s.MarkSeen(t.ID)
+	// I created it, so it's not "new" to me: no dot in the TUI, no notification from the watcher.
+	return t, s.Store.Update(func(st *store.State) error {
+		if st.Seen == nil {
+			st.Seen = map[string]bool{}
+		}
+		st.Seen[t.ID] = true
+		if st.Watcher.Known == nil {
+			st.Watcher.Known = map[string]bool{}
+		}
+		st.Watcher.Known[t.ID] = true
+		return nil
+	})
 }
 
 // AppendNote appends text as paragraphs (one per non-empty line) to the end of the page.
