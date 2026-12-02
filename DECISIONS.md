@@ -83,3 +83,8 @@ turned out wrong). One line each: decision — reason.
 - The watcher loop wakes every 30 s and re-reads the config each time — edits to `[watcher]`/`[notify]` apply without a restart.
 - Each poll also refreshes the TUI cache — the next `skuld` start is current.
 - `skuld daemon test` sends a test notification through the configured channel — to check herdr/sound without waiting for a task.
+
+## Phase 7 (README, polish)
+
+- README follows moco-cli's structure (install, daily use, TUI, watcher, configuration, files, offline, completion, development) — same reader, same habits.
+- `make smoke` runs only read commands (`ls`, `ls --json`, `now`) — live writes stay manual.
