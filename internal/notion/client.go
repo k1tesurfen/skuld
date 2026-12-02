@@ -44,9 +44,12 @@ type ClientOption func(*Client)
 // WithBaseURL overrides the API base URL (used by tests).
 func WithBaseURL(u string) ClientOption { return func(c *Client) { c.baseURL = u } }
 
-// WithoutRateLimit disables the client-side rate limit (tests).
-func WithoutRateLimit() ClientOption {
-	return func(c *Client) { c.limiter = rate.NewLimiter(rate.Inf, 1) }
+// WithoutWaits disables the client-side rate limit and the waits between retries (tests).
+func WithoutWaits() ClientOption {
+	return func(c *Client) {
+		c.limiter = rate.NewLimiter(rate.Inf, 1)
+		c.sleep = func(ctx context.Context, _ time.Duration) error { return ctx.Err() }
+	}
 }
 
 // New returns a client for the given token.

@@ -105,7 +105,7 @@ func New(t testing.TB) *Server {
 
 // Client returns a notion client talking to the fake.
 func (s *Server) Client() *notion.Client {
-	return notion.New("test-token", notion.WithBaseURL(s.URL), notion.WithoutRateLimit())
+	return notion.New("test-token", notion.WithBaseURL(s.URL), notion.WithoutWaits())
 }
 
 func tasksSchema() notion.DataSource {

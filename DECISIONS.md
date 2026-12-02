@@ -46,3 +46,10 @@ turned out wrong). One line each: decision — reason.
 - `skuld done` prints an undo hint (`skuld status <word> "<old status>"`) — the CLI has no 10-second undo bar.
 - `skuld now` and shell completion read only local files and never touch the Keychain — they run in prompts and on Tab.
 - `skuld focus` refuses tasks that aren't in my open list — the focus is cleared automatically once a task leaves that list anyway.
+
+## Phase 4 (content writes)
+
+- A note becomes one paragraph block per non-empty line, sent in chunks of 100 blocks, long lines split into 2000-character rich-text pieces — the API limits.
+- Appending a note drops the cached content of that page so it is reloaded — the new block IDs come from Notion.
+- Toggling a to-do updates the cached block in place (also nested ones) — no reload needed, the TUI stays instant.
+- Writes are retried only for idempotent requests (GET, property PATCH, to-do PATCH) on 5xx/429; appending is never retried on 5xx — a retry could duplicate the note.
