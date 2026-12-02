@@ -17,8 +17,11 @@ import (
 	"github.com/k1tesurfen/skuld/internal/tasks"
 )
 
-// newService builds the task service for the logged-in user.
-func newService() (*tasks.Service, error) {
+// newService builds the task service; replaced in tests.
+var newService = defaultService
+
+// defaultService builds the task service for the logged-in user.
+func defaultService() (*tasks.Service, error) {
 	cfg, err := config.Load()
 	if err != nil {
 		return nil, err
@@ -31,6 +34,19 @@ func newService() (*tasks.Service, error) {
 		return nil, err
 	}
 	return &tasks.Service{Cfg: cfg, API: notion.New(token), Store: store.New(), Now: time.Now}, nil
+}
+
+// localService is a service without a token: it can only read cache and state (no network,
+// no Keychain access). Used by `skuld now` and shell completion. Replaced in tests.
+var localService = func() (*tasks.Service, error) {
+	cfg, err := config.Load()
+	if err != nil {
+		return nil, err
+	}
+	if !cfg.LoggedIn() {
+		return nil, tasks.ErrNotLoggedIn
+	}
+	return &tasks.Service{Cfg: cfg, Store: store.New(), Now: time.Now}, nil
 }
 
 // view returns the current view: refreshed from Notion, or the cache (with a warning on stderr)

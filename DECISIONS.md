@@ -34,3 +34,15 @@ turned out wrong). One line each: decision — reason.
 - Toggles are always rendered expanded — no fold state to manage.
 - Images and files show as one muted line (caption or name) — Notion's file URLs expire after an hour, so linking them is pointless.
 - Content is cached per page with its newest `last_edited_time` and reused while the task's `last_edited_time` isn't newer.
+
+## Phase 3 (handles, refs, writes)
+
+- Word handles are assigned only to open tasks; Erledigt tasks keep theirs for 14 days but get no new one — keeps the 576-word list for what matters.
+- The start word is derived from a hash of the page ID (then the next free word) — the same task tends to get the same word after a state reset.
+- References resolve against the cache first and refresh only if nothing (or several) matched — `skuld done otter` stays fast; the task itself is always re-read from Notion before a write so undo values are current.
+- Title matching: all query words as substrings first, fuzzy only as a fallback — "logo" shouldn't fuzzily match unrelated titles when exact hits exist.
+- Several matches: a picker on a terminal, otherwise an error listing the candidates with their words — scripts never block on a prompt.
+- Status input is matched ignoring emoji, case and spaces (exact → prefix → substring → fuzzy; "done" = Complete group) — the option names carry emoji.
+- `skuld done` prints an undo hint (`skuld status <word> "<old status>"`) — the CLI has no 10-second undo bar.
+- `skuld now` and shell completion read only local files and never touch the Keychain — they run in prompts and on Tab.
+- `skuld focus` refuses tasks that aren't in my open list — the focus is cleared automatically once a task leaves that list anyway.

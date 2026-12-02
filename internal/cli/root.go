@@ -3,6 +3,7 @@ package cli
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 
@@ -16,6 +17,9 @@ type globalFlags struct {
 
 var flags globalFlags
 
+// errSilent ends a command with exit code 1 without printing anything (`skuld now`).
+var errSilent = errors.New("")
+
 // Version is set at build time (`make build`: git commit and build time).
 var Version = "dev"
 
@@ -23,7 +27,10 @@ var Version = "dev"
 var commands []func() *cobra.Command
 
 // Execute runs the skuld command tree.
-func Execute() int {
+func Execute() int { return run(os.Args[1:]) }
+
+func run(args []string) int {
+	flags = globalFlags{}
 	root := &cobra.Command{
 		Use:           "skuld",
 		Short:         "Settle your obligations: your Notion tasks in the terminal",
@@ -42,7 +49,11 @@ func Execute() int {
 		root.AddCommand(c())
 	}
 	setupCompletion(root)
+	root.SetArgs(args)
 	if err := root.Execute(); err != nil {
+		if errors.Is(err, errSilent) {
+			return 1
+		}
 		fmt.Fprintln(os.Stderr, outErr.Render("Error:"), err)
 		return 1
 	}
