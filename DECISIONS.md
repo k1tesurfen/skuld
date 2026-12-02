@@ -53,3 +53,19 @@ turned out wrong). One line each: decision — reason.
 - Appending a note drops the cached content of that page so it is reloaded — the new block IDs come from Notion.
 - Toggling a to-do updates the cached block in place (also nested ones) — no reload needed, the TUI stays instant.
 - Writes are retried only for idempotent requests (GET, property PATCH, to-do PATCH) on 5xx/429; appending is never retried on 5xx — a retry could duplicate the note.
+
+## Phase 5 (TUI)
+
+- The TUI renders the cache immediately and refreshes in the background (also re-reads the schema once at start), then every 2 min while open — instant start, current data.
+- A refresh keeps the cursor on the selected task, even when new tasks appear above it — the list never jumps under the cursor.
+- "New" dots are marked seen when the cursor rests on a task for 150 ms (the same debounce that loads its content) — scrolling past with j doesn't count; the first start seeds all existing tasks as seen.
+- Status, done and field edits are optimistic: shown at once, reverted with a plain message if the write fails ("Notion not reachable — nothing was changed.") — instant but honest.
+- The undo bar ("Marked Erledigt ✔️ · u undo") lasts 10 s and covers every property write (status, done, title, project, people, due, prio); creating tasks, notes and to-do toggles have no undo — to-dos toggle back with space, notes would need block deletion (out of scope).
+- Project and people pickers are multi-select (space toggles, enter saves) — Kunde / Projekt often holds several projects and zuständig several people; replacing them with one would lose data.
+- Pickers filter by substring first, then fuzzy; a space in a multi-select toggles instead of typing — names are found by their first letters anyway.
+- The people picker offers everyone skuld has seen in tasks (harvested names) — PATs can't list workspace users.
+- Notes: ctrl+s saves, esc cancels (twice if text was typed) — enter must insert newlines; a typed note is never lost to a single esc.
+- The cursor never blinks — calmer screen.
+- `o` runs `open <page url>` — macOS hands it to the Notion app if it's set to open links, else the browser.
+- The content pane moves a block cursor (j/k) and space toggles only to-dos — simplest model that matches the plan; other blocks are read-only.
+- With `E`, Erledigt tasks are appended (muted) below the open ones instead of a separate view — one list.
