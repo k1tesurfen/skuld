@@ -1,0 +1,9 @@
+.DS_Store
+database-schema.md
+testdaten notion/
+/bin/
+/build/
+
+# Local planning notes (contain account-specific IDs), like moco-cli
+PLAN.md
+CLAUDE.md
