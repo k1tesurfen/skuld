@@ -36,18 +36,18 @@ type Prop struct {
 
 // Schema is the resolved mapping of skuld's fields to the data source.
 type Schema struct {
-	DataSourceID string         `json:"data_source_id"`
-	Name         string         `json:"name"`
-	Title        Prop           `json:"title"`
-	Status       Prop           `json:"status"`
-	Assignee     Prop           `json:"assignee"`
-	Lead         Prop           `json:"lead,omitzero"`
-	Due          Prop           `json:"due,omitzero"`
-	Prio         Prop           `json:"prio,omitzero"`
-	Project      Prop           `json:"project,omitzero"`
-	Figma        Prop           `json:"figma,omitzero"`
-	Drive        Prop           `json:"drive,omitzero"`
-	Statuses     []StatusOption `json:"statuses"`
+	DataSourceID string          `json:"data_source_id"`
+	Name         string          `json:"name"`
+	Title        Prop            `json:"title"`
+	Status       Prop            `json:"status"`
+	Assignee     Prop            `json:"assignee"`
+	Lead         Prop            `json:"lead,omitzero"`
+	Due          Prop            `json:"due,omitzero"`
+	Prio         Prop            `json:"prio,omitzero"`
+	Project      Prop            `json:"project,omitzero"`
+	Figma        Prop            `json:"figma,omitzero"`
+	Drive        Prop            `json:"drive,omitzero"`
+	Statuses     []StatusOption  `json:"statuses"`
 	Prios        []notion.Option `json:"prios,omitempty"`
 	// ProjectsDS is the data source the project relation points to.
 	ProjectsDS string `json:"projects_ds,omitempty"`

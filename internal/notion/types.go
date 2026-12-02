@@ -100,10 +100,10 @@ type Group struct {
 
 // PropertySchema is one column of a data source.
 type PropertySchema struct {
-	ID       string `json:"id"`
-	Name     string `json:"name"`
-	Type     string `json:"type"`
-	Status   *struct {
+	ID     string `json:"id"`
+	Name   string `json:"name"`
+	Type   string `json:"type"`
+	Status *struct {
 		Options []Option `json:"options"`
 		Groups  []Group  `json:"groups"`
 		// DefaultOption is the name of the option new pages get.
@@ -223,16 +223,17 @@ type Block struct {
 
 // BlockContent is the union of the type-specific fields skuld renders.
 type BlockContent struct {
-	RichText   []RichText `json:"rich_text,omitempty"`
-	Checked    bool       `json:"checked,omitempty"`
-	Language   string     `json:"language,omitempty"`
-	Caption    []RichText `json:"caption,omitempty"`
-	Icon       *Icon      `json:"icon,omitempty"`
-	Title      string     `json:"title,omitempty"`      // child_page, child_database
-	URL        string     `json:"url,omitempty"`        // bookmark, embed, link_preview
-	Expression string     `json:"expression,omitempty"` // equation
-	Name       string     `json:"name,omitempty"`       // file name
-	FileType   string     `json:"type,omitempty"`       // file | external (media blocks)
+	RichText   []RichText   `json:"rich_text,omitempty"`
+	Checked    bool         `json:"checked,omitempty"`
+	Language   string       `json:"language,omitempty"`
+	Caption    []RichText   `json:"caption,omitempty"`
+	Icon       *Icon        `json:"icon,omitempty"`
+	Title      string       `json:"title,omitempty"`      // child_page, child_database
+	URL        string       `json:"url,omitempty"`        // bookmark, embed, link_preview
+	Expression string       `json:"expression,omitempty"` // equation
+	Name       string       `json:"name,omitempty"`       // file name
+	Cells      [][]RichText `json:"cells,omitempty"`      // table_row
+	FileType   string       `json:"type,omitempty"`       // file | external (media blocks)
 	File       *struct {
 		URL string `json:"url"`
 	} `json:"file,omitempty"`

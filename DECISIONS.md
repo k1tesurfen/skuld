@@ -21,3 +21,16 @@ turned out wrong). One line each: decision — reason.
 - Status kind is taken from the group name (To-do / In progress / Complete), falling back to group position — Notion always has those three groups in that order.
 - Optional properties (lead, due, prio, project, figma, drive) may be empty in the config — skuld then hides those fields instead of failing.
 - Default notification sound is the macOS system sound Tink.aiff (configurable, `"none"` for silence) — avoids bundling an audio file; it's short and calm.
+
+## Phase 2 (client, fake server, ls/show)
+
+- The block renderer landed in phase 2 instead of 4 — `skuld show` needs it; phase 4 adds the write side (to-dos, notes).
+- `skuld ls` always asks Notion (≈1 s) and falls back to the cache with an "Offline — showing the cache from …" note — the CLI should show the truth; the TUI is the cache-first one.
+- The schema is cached for 1 h, project names and harvested users for 6 h (or until a task points to an unknown project) — keeps a normal refresh at a single query request.
+- Projects whose status is in the Complete group are hidden from the project picker (still shown on tasks that use them) — the Projekte database has 100+ pages.
+- `ls --all` adds the 100 newest Erledigt tasks — enough to look something up without paging through years of history.
+- Titles are capped at 56 characters and rows clipped to the terminal width in `ls` — long titles and project lists made rows wrap.
+- Inline links are shown underlined, without the URL — low noise; `o` in the TUI opens the page in Notion.
+- Toggles are always rendered expanded — no fold state to manage.
+- Images and files show as one muted line (caption or name) — Notion's file URLs expire after an hour, so linking them is pointless.
+- Content is cached per page with its newest `last_edited_time` and reused while the task's `last_edited_time` isn't newer.

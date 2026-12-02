@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/charmbracelet/lipgloss"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // The plain command output uses the same 16 ANSI colours as the wizard and the TUI. lipgloss
@@ -25,6 +26,8 @@ var (
 type table struct {
 	out io.Writer
 	buf bytes.Buffer
+	// width, if > 0, clips every row to this many cells (terminal width).
+	width int
 }
 
 func newTable(out io.Writer) *table { return &table{out: out} }
@@ -59,6 +62,14 @@ func (t *table) Flush() error {
 			}
 		}
 		b.WriteString("\n")
+	}
+	if t.width > 0 {
+		lines := strings.Split(strings.TrimSuffix(b.String(), "\n"), "\n")
+		for i, l := range lines {
+			lines[i] = ansi.Truncate(l, t.width, "…")
+		}
+		b.Reset()
+		b.WriteString(strings.Join(lines, "\n") + "\n")
 	}
 	_, err := io.WriteString(t.out, b.String())
 	return err
