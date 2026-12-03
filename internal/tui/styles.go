@@ -9,16 +9,15 @@ import (
 
 // Only the 16 ANSI colours, like moco-cli: the TUI follows the terminal's colour scheme.
 var (
-	red     = lipgloss.Color("1")
-	green   = lipgloss.Color("2")
-	yellow  = lipgloss.Color("3")
-	blue    = lipgloss.Color("4")
-	magenta = lipgloss.Color("5")
-	cyan    = lipgloss.Color("6")
-	grey    = lipgloss.Color("8")
+	red    = lipgloss.Color("1")
+	green  = lipgloss.Color("2")
+	yellow = lipgloss.Color("3")
+	blue   = lipgloss.Color("4")
+	cyan   = lipgloss.Color("6")
+	grey   = lipgloss.Color("4") // the quiet colour (#787878 in the user's theme; ANSI 8 is white there)
+	light  = lipgloss.Color("7")
 
-	sTitle   = lipgloss.NewStyle().Foreground(blue).Bold(true)
-	sSection = lipgloss.NewStyle().Foreground(blue)
+	sSection = lipgloss.NewStyle().Bold(true)
 	sMuted   = lipgloss.NewStyle().Foreground(grey)
 	sProject = lipgloss.NewStyle().Foreground(cyan)
 	// Info pane: the title gets the brighter colour so the eye lands on it, the project the calmer one.
@@ -28,7 +27,7 @@ var (
 	sWarn        = lipgloss.NewStyle().Foreground(yellow)
 	sErr         = lipgloss.NewStyle().Foreground(red)
 	sOffline     = lipgloss.NewStyle().Foreground(lipgloss.Color("15")).Background(red).Bold(true).Padding(0, 1)
-	sKey         = lipgloss.NewStyle().Foreground(magenta)
+	sKey         = lipgloss.NewStyle().Foreground(light)
 	sFocus       = lipgloss.NewStyle().Foreground(yellow)
 	// sFocusRow makes the focus task pop: the colour of the focused panel border as background,
 	// black text.

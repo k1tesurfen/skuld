@@ -24,7 +24,7 @@ func Color(notion string) lipgloss.TerminalColor {
 	case "purple", "pink":
 		return lipgloss.Color("5")
 	case "gray", "default", "":
-		return lipgloss.Color("8")
+		return lipgloss.Color("4")
 	}
 	return lipgloss.NoColor{}
 }

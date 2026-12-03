@@ -31,12 +31,12 @@ type Doc struct {
 }
 
 var (
-	sH1     = lipgloss.NewStyle().Foreground(lipgloss.Color("4")).Bold(true).Underline(true)
-	sH2     = lipgloss.NewStyle().Foreground(lipgloss.Color("4")).Bold(true)
-	sH3     = lipgloss.NewStyle().Bold(true)
-	sMuted  = lipgloss.NewStyle().Foreground(lipgloss.Color("8"))
+	sH1     = lipgloss.NewStyle().Bold(true).Underline(true) // normal text colour: colour 4 is the quiet grey
+	sH2     = lipgloss.NewStyle().Bold(true)
+	sH3     = lipgloss.NewStyle().Bold(true).Italic(true)
+	sMuted  = lipgloss.NewStyle().Foreground(lipgloss.Color("4"))
 	sMarker = lipgloss.NewStyle().Foreground(lipgloss.Color("6"))
-	sDone   = lipgloss.NewStyle().Foreground(lipgloss.Color("8")).Strikethrough(true)
+	sDone   = lipgloss.NewStyle().Foreground(lipgloss.Color("4")).Strikethrough(true)
 	sCode   = lipgloss.NewStyle().Foreground(lipgloss.Color("3"))
 	sQuote  = lipgloss.NewStyle().Italic(true)
 	sBox    = lipgloss.NewStyle().Foreground(lipgloss.Color("2"))

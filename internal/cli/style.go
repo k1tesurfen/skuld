@@ -12,10 +12,10 @@ import (
 // The plain command output uses the same 16 ANSI colours as the wizard and the TUI. lipgloss
 // drops the colours when stdout is not a terminal, so piped output stays plain.
 var (
-	outTitle   = lipgloss.NewStyle().Foreground(lipgloss.Color("4")).Bold(true)
-	outHead    = lipgloss.NewStyle().Foreground(lipgloss.Color("8")).TabWidth(lipgloss.NoTabConversion)
-	outMuted   = lipgloss.NewStyle().Foreground(lipgloss.Color("8"))
-	outProject = lipgloss.NewStyle().Foreground(lipgloss.Color("6"))
+	outTitle   = lipgloss.NewStyle().Foreground(lipgloss.Color("6")).Bold(true)
+	outHead    = lipgloss.NewStyle().Foreground(lipgloss.Color("4")).TabWidth(lipgloss.NoTabConversion)
+	outMuted   = lipgloss.NewStyle().Foreground(lipgloss.Color("4"))
+	outProject = lipgloss.NewStyle().Foreground(lipgloss.Color("4"))
 	outOK      = lipgloss.NewStyle().Foreground(lipgloss.Color("2"))
 	outWarn    = lipgloss.NewStyle().Foreground(lipgloss.Color("3"))
 	outErr     = lipgloss.NewStyle().Foreground(lipgloss.Color("1"))

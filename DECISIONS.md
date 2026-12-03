@@ -95,3 +95,11 @@ turned out wrong). One line each: decision — reason.
 - "Zuletzt bearbeitet von" stays the bot — it's a read-only system property; the API attributes every change to the token's integration.
 - The focus row is painted full width in the focused-border colour (ANSI 2; yellow in the user's theme) with black text, the star stays (now black) — it has to pop; when the cursor is on it, the row keeps its colour and turns bold (+ underline in the focused list) instead of the blue cursor bar.
 - Info pane: the title uses the brighter colour (bold cyan), the project the calmer one (blue) — the eye should land on the title first.
+
+## Polish round 2 (the user's palette)
+
+- Colours are chosen by the user's actual palette (picked hex values), not by ANSI names — in their theme ANSI 8 "bright black" is pure white and ANSI 2 "green" is yellow.
+- The quiet colour (muted text, borders, word handles, hints, grey Notion colours, ticked to-dos) is ANSI 4 (#787878) instead of 8 (#FFFFFF) — muted things must recede.
+- Key letters in hints use ANSI 7 (#C8C8C8) — ANSI 5 is the same #787878 as the muted descriptions.
+- Headings (Notion headings, help and picker sections) are bold in the normal text colour — ANSI 4 is now the quiet grey.
+- `skuld ls` / `show` use the TUI hierarchy: title in ANSI 6 (#C8C8C8, bold), project in ANSI 4.
