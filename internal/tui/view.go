@@ -41,7 +41,7 @@ func (m *model) View() string {
 	case m.help:
 		hl, cl := helpLines(), colourLines()
 		const keysW = 62
-		if m.width >= keysW+48 { // side by side
+		if m.width >= keysW+54 { // side by side
 			var both []string
 			for i := 0; i < max(len(hl), len(cl)); i++ {
 				l, r := "", ""
@@ -53,7 +53,7 @@ func (m *model) View() string {
 				}
 				both = append(both, pad(l, keysW)+r)
 			}
-			show("Keys · Colours", "any key closes", both, min(m.width, keysW+50))
+			show("Keys · Colours", "any key closes", both, min(m.width, keysW+58))
 		} else {
 			show("Keys · Colours", "any key closes", append(append(hl, ""), cl...), min(m.width, 76))
 		}
