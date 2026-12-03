@@ -19,6 +19,8 @@ type box struct {
 	cursor  int
 	focused bool
 	offset  *int
+	// fill paints whole rows (full width, plain text) in a style, e.g. the focus task.
+	fill map[int]lipgloss.Style
 }
 
 func (b box) render(w, h int) string {
@@ -67,7 +69,12 @@ func (b box) render(w, h int) string {
 				line = pad(clip(line, cw-rw-1), cw-rw) + b.right[j]
 			}
 			line = " " + pad(clip(line, cw), cw) + " "
-			if j == b.cursor {
+			if st, ok := b.fill[j]; ok {
+				if j == b.cursor { // keep the fill, mark the cursor by weight (and underline when focused)
+					st = st.Bold(true).Underline(b.focused)
+				}
+				line = st.Render(pad(clip(ansi.Strip(line), iw), iw))
+			} else if j == b.cursor {
 				line = highlight(line, iw, b.focused)
 			}
 		}

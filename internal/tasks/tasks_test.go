@@ -200,6 +200,9 @@ func TestCreate(t *testing.T) {
 	if ppl := p.Properties["zuständig"].People; len(ppl) != 1 || ppl[0].ID != fakenotion.Me {
 		t.Errorf("assignee %+v", ppl)
 	}
+	if ppl := p.Properties["Projektleitung"].People; len(ppl) != 1 || ppl[0].ID != fakenotion.Me {
+		t.Errorf("lead %+v (must be me, not the bot)", ppl)
+	}
 	v, _ := svc.View()
 	if len(v.Open) != 1 || v.Handles.Word(tk.ID) == "" || v.IsNew(tk.ID) {
 		t.Errorf("created task: open %d word %q new %v", len(v.Open), v.Handles.Word(tk.ID), v.IsNew(tk.ID))

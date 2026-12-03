@@ -224,7 +224,7 @@ func insertNewestFirst(ts []Task, t Task) []Task {
 	return append(ts, t)
 }
 
-// Create adds a task with only a title: default status, assigned to me.
+// Create adds a task with only a title: default status, assigned to me, me as lead.
 func (s *Service) Create(ctx context.Context, title string) (Task, error) {
 	title = strings.TrimSpace(title)
 	if title == "" {
@@ -238,6 +238,10 @@ func (s *Service) Create(ctx context.Context, title string) (Task, error) {
 		sch.Title.ID:    map[string]any{"title": notion.TextInput(title)},
 		sch.Status.ID:   map[string]any{"status": map[string]any{"id": sch.DefaultNew}},
 		sch.Assignee.ID: map[string]any{"people": []map[string]any{{"id": s.Cfg.Notion.Me}}},
+	}
+	// Set the lead explicitly: left empty, Notion fills in the creator, which is the token's bot.
+	if sch.Lead.ID != "" {
+		props[sch.Lead.ID] = map[string]any{"people": []map[string]any{{"id": s.Cfg.Notion.Me}}}
 	}
 	p, err := s.API.CreatePage(ctx, sch.DataSourceID, props)
 	if err != nil {

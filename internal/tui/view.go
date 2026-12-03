@@ -94,8 +94,11 @@ func (m *model) listBox(w, h int) box {
 	for _, t := range m.list {
 		wordW = max(wordW, len(m.view.Handles.Word(t.ID)))
 	}
-	for _, t := range m.list {
+	for i, t := range m.list {
 		b.lines = append(b.lines, m.row(t, w, wordW))
+		if t.ID == m.view.Focus {
+			b.fill = map[int]lipgloss.Style{i: sFocusRow}
+		}
 	}
 	return b
 }
@@ -129,11 +132,11 @@ func (m *model) infoLines(w int) []string {
 	now := m.now()
 	var out []string
 	for _, l := range wrap(t.Title, w) {
-		out = append(out, sTitle.Render(l))
+		out = append(out, sInfoTitle.Render(l))
 	}
 	if p := m.view.ProjectNames(t); len(p) > 0 {
 		for _, l := range wrap(strings.Join(p, " · "), w) {
-			out = append(out, sProject.Render(l))
+			out = append(out, sInfoProject.Render(l))
 		}
 	}
 	parts := []string{blocks.StatusGlyph(t.Kind, t.StatusColor) + " " + t.StatusName}

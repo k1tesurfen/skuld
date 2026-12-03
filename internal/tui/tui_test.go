@@ -224,6 +224,9 @@ func TestFocusIsPinnedAndLocal(t *testing.T) {
 	if e.m.list[0].ID != alpha.ID || !strings.Contains(e.view(), "★") {
 		t.Errorf("focus not pinned on top:\n%s", e.view())
 	}
+	if b := e.m.listBox(40, 20); len(b.fill) != 1 || b.fill[0].GetBackground() != sFocusRow.GetBackground() {
+		t.Errorf("focus row not filled: %+v", b.fill)
+	}
 	e.press("d") // done clears the focus
 	st, _ := e.svc.Store.Load()
 	if st.Focus != "" || strings.Contains(e.view(), "★") {
@@ -277,7 +280,8 @@ func TestAddEditNoteAndToDo(t *testing.T) {
 	e.press("enter")
 	e.typeText("sam")
 	e.press("space", "enter")
-	if ppl := e.fake.Page(e.sel().ID).Properties["Projektleitung"].People; len(ppl) != 1 || ppl[0].ID != fakenotion.Sam {
+	// New tasks have me as lead; picking Sam adds him.
+	if ppl := e.fake.Page(e.sel().ID).Properties["Projektleitung"].People; len(ppl) != 2 || ppl[0].ID != fakenotion.Me || ppl[1].ID != fakenotion.Sam {
 		t.Fatalf("lead: %+v", ppl)
 	}
 

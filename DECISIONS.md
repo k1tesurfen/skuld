@@ -88,3 +88,10 @@ turned out wrong). One line each: decision — reason.
 
 - README follows moco-cli's structure (install, daily use, TUI, watcher, configuration, files, offline, completion, development) — same reader, same habits.
 - `make smoke` runs only read commands (`ls`, `ls --json`, `now`) — live writes stay manual.
+
+## Polish round 1 (after first use)
+
+- New tasks get me as Projektleitung explicitly — left empty, Notion filled in the creator, which is the token's "skuld" bot.
+- "Zuletzt bearbeitet von" stays the bot — it's a read-only system property; the API attributes every change to the token's integration.
+- The focus row is painted full width in bright yellow (ANSI 11) with black text, the star stays (now black) — it has to pop; when the cursor is on it, the row keeps the yellow and turns bold (+ underline in the focused list) instead of the blue cursor bar.
+- Info pane: the title uses the brighter colour (bold cyan), the project the calmer one (blue) — the eye should land on the title first.
