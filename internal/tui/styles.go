@@ -30,8 +30,9 @@ var (
 	sOffline     = lipgloss.NewStyle().Foreground(lipgloss.Color("15")).Background(red).Bold(true).Padding(0, 1)
 	sKey         = lipgloss.NewStyle().Foreground(magenta)
 	sFocus       = lipgloss.NewStyle().Foreground(yellow)
-	// sFocusRow makes the focus task pop: bright yellow background, black text.
-	sFocusRow = lipgloss.NewStyle().Background(lipgloss.Color("11")).Foreground(lipgloss.Color("0"))
+	// sFocusRow makes the focus task pop: the colour of the focused panel border as background,
+	// black text.
+	sFocusRow = lipgloss.NewStyle().Background(green).Foreground(lipgloss.Color("0"))
 	sNew      = lipgloss.NewStyle().Foreground(blue)
 	sBold     = lipgloss.NewStyle().Bold(true)
 

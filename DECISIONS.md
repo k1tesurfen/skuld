@@ -93,5 +93,5 @@ turned out wrong). One line each: decision — reason.
 
 - New tasks get me as Projektleitung explicitly — left empty, Notion filled in the creator, which is the token's "skuld" bot.
 - "Zuletzt bearbeitet von" stays the bot — it's a read-only system property; the API attributes every change to the token's integration.
-- The focus row is painted full width in bright yellow (ANSI 11) with black text, the star stays (now black) — it has to pop; when the cursor is on it, the row keeps the yellow and turns bold (+ underline in the focused list) instead of the blue cursor bar.
+- The focus row is painted full width in the focused-border colour (ANSI 2; yellow in the user's theme) with black text, the star stays (now black) — it has to pop; when the cursor is on it, the row keeps its colour and turns bold (+ underline in the focused list) instead of the blue cursor bar.
 - Info pane: the title uses the brighter colour (bold cyan), the project the calmer one (blue) — the eye should land on the title first.
