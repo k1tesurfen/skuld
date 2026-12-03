@@ -39,8 +39,24 @@ func (m *model) View() string {
 	w := clamp(m.width-8, 30, 72)
 	switch {
 	case m.help:
-		hl := helpLines()
-		show("Keys", "any key closes", hl, min(m.width, 76))
+		hl, cl := helpLines(), colourLines()
+		const keysW = 62
+		if m.width >= keysW+48 { // side by side
+			var both []string
+			for i := 0; i < max(len(hl), len(cl)); i++ {
+				l, r := "", ""
+				if i < len(hl) {
+					l = hl[i]
+				}
+				if i < len(cl) {
+					r = cl[i]
+				}
+				both = append(both, pad(l, keysW)+r)
+			}
+			show("Keys · Colours", "any key closes", both, min(m.width, keysW+50))
+		} else {
+			show("Keys · Colours", "any key closes", append(append(hl, ""), cl...), min(m.width, 76))
+		}
 	case m.popup != nil:
 		show(m.popup.title(), m.popup.footer(), m.popup.lines(w-4), w)
 	}
@@ -320,4 +336,42 @@ func helpLines() []string {
 		}
 	}
 	return lines
+}
+
+// colourNames are the 16 ANSI colours by the names used in code and in conversation, and what
+// skuld uses them for — a shared vocabulary for talking about the look (the terminal theme
+// decides the actual RGB values).
+var colourNames = [16][2]string{
+	{"black", "focus row text"},
+	{"red", "errors, OFFLINE"},
+	{"green", "focused border, focus row, ok"},
+	{"yellow", "warnings, code"},
+	{"blue", "cursor bar, headings, project"},
+	{"magenta", "keys in hints"},
+	{"cyan", "task title, list markers"},
+	{"white", ""},
+	{"bright black", "muted text, borders"},
+	{"bright red", ""},
+	{"bright green", ""},
+	{"bright yellow", ""},
+	{"bright blue", ""},
+	{"bright magenta", ""},
+	{"bright cyan", ""},
+	{"bright white", "cursor bar text"},
+}
+
+func colourLines() []string {
+	lines := []string{sSection.Render("Colours")}
+	for i, c := range colourNames {
+		bar := lipgloss.NewStyle().Background(lipgloss.Color(itoa(i))).Render("      ")
+		lines = append(lines, padLeft(itoa(i), 2)+" "+bar+" "+pad(c[0], 15)+sMuted.Render(c[1]))
+	}
+	return lines
+}
+
+func padLeft(s string, w int) string {
+	if n := lipgloss.Width(s); n < w {
+		return strings.Repeat(" ", w-n) + s
+	}
+	return s
 }

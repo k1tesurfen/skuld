@@ -362,8 +362,8 @@ func TestOfflineWriteRevertsAndSaysSo(t *testing.T) {
 func TestHelpAndSmallWindow(t *testing.T) {
 	e := newEnv(t)
 	e.press("?")
-	if !strings.Contains(e.view(), "undo the last change") {
-		t.Error("no help")
+	if v := e.view(); !strings.Contains(v, "undo the last change") || !strings.Contains(v, "bright magenta") || !strings.Contains(v, "15") {
+		t.Errorf("no help with colour table:\n%s", v)
 	}
 	e.press("x")
 	if e.m.help {
