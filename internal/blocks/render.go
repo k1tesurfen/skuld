@@ -127,11 +127,7 @@ func (r *renderer) block(b notion.Block, indent, num int) {
 	case "quote":
 		r.emit(b, indent, sMuted.Render("│")+" ", sQuote.Render(text))
 	case "callout":
-		icon := "💡"
-		if c.Icon != nil && c.Icon.Emoji != "" {
-			icon = c.Icon.Emoji
-		}
-		r.emit(b, indent, icon+" ", text)
+		r.emit(b, indent, sMarker.Render("▌")+" ", text) // a bar instead of Notion's emoji icon
 	case "code":
 		r.blank(b.ID)
 		lang := c.Language
@@ -155,14 +151,16 @@ func (r *renderer) block(b notion.Block, indent, num int) {
 		if label == "" && c.External != nil {
 			label = c.External.URL
 		}
-		icon := map[string]string{"image": "🖼", "video": "🎞", "file": "📎", "pdf": "📄", "audio": "🔊"}[b.Type]
-		r.emit(b, indent, "", sMuted.Render(strings.TrimSpace(icon+" "+b.Type+" "+label)))
+		if label != "" {
+			label = " · " + label
+		}
+		r.emit(b, indent, "", sMuted.Render(b.Type+label))
 	case "bookmark", "embed", "link_preview":
-		r.emit(b, indent, "", sMuted.Render("🔗 ")+underline(c.URL))
+		r.emit(b, indent, "", sMuted.Render("link ")+underline(c.URL))
 	case "child_page":
-		r.emit(b, indent, "", sMuted.Render("📄 ")+c.Title)
+		r.emit(b, indent, "", sMuted.Render("page ")+c.Title)
 	case "child_database":
-		r.emit(b, indent, "", sMuted.Render("🗃 ")+c.Title)
+		r.emit(b, indent, "", sMuted.Render("database ")+c.Title)
 	case "equation":
 		r.emit(b, indent, "", sCode.Render(c.Expression))
 	case "table":

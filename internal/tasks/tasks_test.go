@@ -309,3 +309,35 @@ func TestPagination(t *testing.T) {
 		t.Error("not newest first")
 	}
 }
+
+func TestDeleteAndRestore(t *testing.T) {
+	svc, fake := newTest(t)
+	id := fake.AddTask(fakenotion.Task{Title: "Wrong task", Assignees: []string{fakenotion.Me}})
+	v, _ := svc.Refresh(ctx, false)
+	word := v.Handles.Word(id)
+	svc.SetFocus(id)
+
+	undo, err := svc.Delete(ctx, v.Open[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !fake.Page(id).InTrash || !undo.Restore || undo.Label != "Deleted Wrong task" {
+		t.Fatalf("not trashed: undo %+v", undo)
+	}
+	v, _ = svc.View()
+	if len(v.Open) != 0 || v.Focus != "" {
+		t.Errorf("deleted task still open or focused: %+v focus %q", v.Open, v.Focus)
+	}
+	if v, _ = svc.Refresh(ctx, false); len(v.Open) != 0 {
+		t.Error("deleted task back after refresh")
+	}
+
+	tk, err := svc.ApplyUndo(ctx, undo)
+	if err != nil || tk.ID != id || fake.Page(id).InTrash {
+		t.Fatalf("restore: %v %+v", err, tk)
+	}
+	v, _ = svc.View()
+	if len(v.Open) != 1 || v.Handles.Word(id) != word {
+		t.Errorf("restored task missing or lost its word: %+v", v.Open)
+	}
+}

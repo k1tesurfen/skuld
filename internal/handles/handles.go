@@ -1,6 +1,6 @@
 // Package handles gives every open task a short, stable English word ("otter") to refer to it
 // on the command line. Words are kept in the local state and recycled 14 days after a task left
-// my open list (Erledigt, reassigned or deleted).
+// my open list (done, reassigned or deleted).
 package handles
 
 import (
@@ -79,7 +79,7 @@ func (m Map) Sync(open []string, now time.Time) {
 	}
 }
 
-// MarkGone starts the 14 days of a task that left the open list (e.g. marked Erledigt in skuld).
+// MarkGone starts the 14 days of a task that left the open list (e.g. marked done in skuld).
 func (m Map) MarkGone(id string, now time.Time) {
 	if h := m[id]; h != nil && h.Gone.IsZero() {
 		h.Gone = now

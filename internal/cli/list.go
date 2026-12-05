@@ -80,7 +80,7 @@ func lsCmd() *cobra.Command {
 				return printJSON(out)
 			}
 			if len(list) == 0 {
-				fmt.Println(outMuted.Render("Nothing open. 🎉"))
+				fmt.Println(outMuted.Render("Nothing open."))
 				return nil
 			}
 			w := newTable(os.Stdout)
@@ -100,7 +100,7 @@ func lsCmd() *cobra.Command {
 			return w.Flush()
 		},
 	}
-	cmd.Flags().BoolVarP(&all, "all", "a", false, "also list Erledigt tasks (the 100 newest)")
+	cmd.Flags().BoolVarP(&all, "all", "a", false, "also list done tasks (the 100 newest)")
 	return cmd
 }
 
@@ -168,7 +168,9 @@ func printTask(v tasks.View, t tasks.Task) {
 	row("Assignees", tasks.Names(t.Assignees))
 	row("Lead", tasks.Names(t.Leads))
 	row("Created", dates.Stamp(t.Created, now)+outMuted.Render(" by "+v.UserName(t.CreatedBy)))
-	row("Edited", dates.Stamp(t.Edited, now)+outMuted.Render(" by "+v.UserName(t.EditedBy)))
+	if v.EditedByPerson(t) {
+		row("Edited", dates.Stamp(t.Edited, now)+outMuted.Render(" by "+v.UserName(t.EditedBy)))
+	}
 	var links []string
 	if n := len(t.Figma); n > 0 {
 		links = append(links, fmt.Sprintf("Figma (%d)", n))

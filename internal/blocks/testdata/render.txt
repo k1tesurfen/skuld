@@ -11,14 +11,14 @@ words apart.
 ▾ Details
   Inside the toggle
 │ A quote
-📞 Remember the client call
+▌ Remember the client call
 
 ╭ shell
 │ make install
 │ skuld ls
 ╰
 ────────────────────────────────────────
-🖼 image Logo draft
+image · Logo draft
 Mixed bold and a link
 
 Colour │ Hex

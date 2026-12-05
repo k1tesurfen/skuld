@@ -83,7 +83,7 @@ func (m *model) listBox(w, h int) box {
 	n := len(m.view.Open)
 	title := "Tasks (" + itoa(n) + ")"
 	if m.showDone {
-		title += " + Erledigt"
+		title += " + done"
 	}
 	b := box{title: title, cursor: m.cursor, focused: m.focus == paneList, offset: &m.listOff}
 	if m.filtering || m.filter.Value() != "" {
@@ -102,7 +102,7 @@ func (m *model) listBox(w, h int) box {
 		case m.view.Schema == nil:
 			b.lines = []string{sMuted.Render("no tasks loaded yet")}
 		default:
-			b.lines = []string{sMuted.Render("Nothing open. 🎉"), "", sMuted.Render("a adds a task")}
+			b.lines = []string{sMuted.Render("Nothing open."), "", sMuted.Render("a adds a task")}
 		}
 		return b
 	}
@@ -176,8 +176,10 @@ func (m *model) infoLines(w int) []string {
 	if len(people) > 0 {
 		out = append(out, wrapStyled(strings.Join(people, sMuted.Render(" · ")), w)...)
 	}
-	stamp := "created " + dates.Stamp(t.Created, now) + " by " + m.view.UserName(t.CreatedBy) +
-		" · edited " + dates.Stamp(t.Edited, now) + " by " + m.view.UserName(t.EditedBy)
+	stamp := "created " + dates.Stamp(t.Created, now) + " by " + m.view.UserName(t.CreatedBy)
+	if m.view.EditedByPerson(t) {
+		stamp += " · edited " + dates.Stamp(t.Edited, now) + " by " + m.view.UserName(t.EditedBy)
+	}
 	out = append(out, wrapMuted(stamp, w)...)
 	var links []string
 	if n := len(t.Figma); n > 0 {
@@ -304,12 +306,13 @@ func helpLines() []string {
 		{"j k · ↑ ↓", "move (g G top / bottom)"},
 		{"tab · enter", "into the content (and back)"},
 		{"/", "filter by title, project or word (esc clears)"},
-		{"E", "show / hide Erledigt"},
+		{"E", "show / hide done tasks"},
 		{"r", "refresh from Notion"},
 		{"Task", ""},
 		{"f", "set / clear the focus (local only)"},
 		{"s", "status"},
-		{"d", "done → Erledigt"},
+		{"d", "mark done"},
+		{"D", "delete (to Notion's trash)"},
 		{"u", "undo the last change (10 s)"},
 		{"e", "edit title, project, people, due, prio"},
 		{"n", "append a note to the page"},

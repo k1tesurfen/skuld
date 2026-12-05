@@ -124,6 +124,21 @@ func TestAddStatusDoneFocusNow(t *testing.T) {
 	}
 }
 
+func TestRmAndUndo(t *testing.T) {
+	fake := setup(t)
+	id := fake.AddTask(fakenotion.Task{Title: "Typo task", Assignees: []string{fakenotion.Me}})
+	skuld(t, "ls")
+	w := word(t, id)
+	out, errOut, code := skuld(t, "rm", w)
+	if code != 0 || !strings.Contains(out, "Deleted:") || !strings.Contains(out, "Undo: skuld rm --undo "+w) || !fake.Page(id).InTrash {
+		t.Fatalf("rm (%d): %s %s", code, out, errOut)
+	}
+	out, errOut, code = skuld(t, "rm", "--undo", w)
+	if code != 0 || !strings.Contains(out, "Restored:") || fake.Page(id).InTrash {
+		t.Fatalf("rm --undo (%d): %s %s", code, out, errOut)
+	}
+}
+
 func TestAmbiguousRefListsCandidates(t *testing.T) {
 	fake := setup(t)
 	fake.AddTask(fakenotion.Task{Title: "Logo anpassen", Assignees: []string{fakenotion.Me}})

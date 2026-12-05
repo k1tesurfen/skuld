@@ -706,9 +706,13 @@ func (s *Server) updatePage(id string, body []byte) (any, *apiErr) {
 	}
 	var in struct {
 		Properties map[string]any `json:"properties"`
+		InTrash    *bool          `json:"in_trash"`
 	}
 	if err := json.Unmarshal(body, &in); err != nil {
 		return nil, invalid("body is not JSON")
+	}
+	if in.InTrash != nil {
+		p.InTrash = *in.InTrash
 	}
 	// Validate on a copy so a failing write changes nothing.
 	cp := *p

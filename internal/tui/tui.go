@@ -124,7 +124,7 @@ type tickMsg time.Time
 type refreshedMsg struct {
 	view tasks.View
 	err  error
-	done bool // the Erledigt list was (re)loaded too
+	done bool // the done list was (re)loaded too
 }
 
 type contentMsg struct {
@@ -156,7 +156,7 @@ func (m *model) Init() tea.Cmd {
 	return tea.Batch(m.refresh(true), m.selectionChanged(), tick())
 }
 
-// refresh reloads my tasks (and the Erledigt list if shown) in the background.
+// refresh reloads my tasks (and the done list if shown) in the background.
 func (m *model) refresh(forceSchema bool) tea.Cmd {
 	if m.refreshing {
 		return nil
@@ -201,7 +201,7 @@ func (m *model) reload() {
 	m.rebuild()
 }
 
-// rebuild computes the visible list (focus pinned, filter, Erledigt) and keeps the selection.
+// rebuild computes the visible list (focus pinned, filter, done) and keeps the selection.
 func (m *model) rebuild() {
 	list := m.view.Ordered()
 	if m.showDone {
@@ -457,11 +457,11 @@ func (m *model) key(msg tea.KeyMsg) tea.Cmd {
 		m.showDone = !m.showDone
 		m.rebuild()
 		if m.showDone {
-			m.setMsg(msgInfo, "Showing Erledigt tasks…")
+			m.setMsg(msgInfo, "Showing done tasks…")
 			m.refreshing = false
 			return tea.Batch(m.refresh(false), m.selectionChanged())
 		}
-		m.setMsg(msgInfo, "Erledigt hidden.")
+		m.setMsg(msgInfo, "Done tasks hidden.")
 		return m.selectionChanged()
 	case "r":
 		m.setMsg(msgInfo, "Refreshing…")
@@ -489,6 +489,8 @@ func (m *model) key(msg tea.KeyMsg) tea.Cmd {
 		m.popup = m.statusPopup(t)
 	case "d":
 		return m.markDone(t)
+	case "D":
+		return m.deleteTask(t)
 	case "e":
 		m.popup = m.editPopup(t)
 	case "n":
@@ -584,7 +586,7 @@ func (m *model) contentKey(k string) (tea.Cmd, bool) {
 
 func (m *model) toggleFocus(t tasks.Task) tea.Cmd {
 	if t.Kind == schema.KindDone {
-		m.setMsg(msgInfo, "Erledigt tasks can't be the focus.")
+		m.setMsg(msgInfo, "Done tasks can't be the focus.")
 		return nil
 	}
 	id := t.ID
@@ -608,11 +610,34 @@ func (m *model) markDone(t tasks.Task) tea.Cmd {
 		m.setMsg(msgInfo, "Already "+t.StatusName+".")
 		return nil
 	}
-	m.optimistic(t.ID, func(x *tasks.Task) { x.Kind = schema.KindDone; x.StatusName = "Erledigt…" })
+	m.optimistic(t.ID, func(x *tasks.Task) { x.Kind = schema.KindDone; x.StatusName = m.doneLabel() + "…" })
 	return m.write(func(ctx context.Context) wroteMsg {
 		_, u, err := m.svc.MarkDone(ctx, t)
 		return wroteMsg{text: u.Label + " · " + t.Title, undo: &u, err: err}
 	})
+}
+
+// deleteTask moves the task to Notion's trash; like done, no confirmation: u brings it back.
+func (m *model) deleteTask(t tasks.Task) tea.Cmd {
+	m.view.Open = without(m.view.Open, t.ID) // optimistic
+	m.view.Done = without(m.view.Done, t.ID)
+	if m.view.Focus == t.ID {
+		m.view.Focus = ""
+	}
+	return m.write(func(ctx context.Context) wroteMsg {
+		u, err := m.svc.Delete(ctx, t)
+		return wroteMsg{text: u.Label, undo: &u, err: err}
+	})
+}
+
+func without(ts []tasks.Task, id string) []tasks.Task {
+	out := ts[:0:0]
+	for _, t := range ts {
+		if t.ID != id {
+			out = append(out, t)
+		}
+	}
+	return out
 }
 
 func (m *model) setStatus(t tasks.Task, optionID string) tea.Cmd {
@@ -630,7 +655,7 @@ func (m *model) setStatus(t tasks.Task, optionID string) tea.Cmd {
 	})
 }
 
-// optimistic changes a task in the shown view right away; Erledigt tasks leave the open list.
+// optimistic changes a task in the shown view right away; done tasks leave the open list.
 func (m *model) optimistic(id string, change func(*tasks.Task)) {
 	for i := range m.view.Open {
 		if m.view.Open[i].ID == id {
@@ -729,6 +754,16 @@ func (m *model) defaultStatusName() string {
 		}
 	}
 	return "default"
+}
+
+// doneLabel is the name of the configured done status ("Erledigt").
+func (m *model) doneLabel() string {
+	if m.view.Schema != nil {
+		if o, ok := m.view.Schema.StatusByID(m.view.Schema.Done); ok {
+			return o.Label()
+		}
+	}
+	return "Done"
 }
 
 func (m *model) statusPopup(t tasks.Task) popup {

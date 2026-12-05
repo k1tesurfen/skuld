@@ -315,7 +315,7 @@ func harvest(users map[string]string, pages []notion.Page) map[string]string {
 	return out
 }
 
-// LoadDone loads my Erledigt tasks (the 100 newest) into the cache.
+// LoadDone loads my done tasks (the 100 newest) into the cache.
 func (s *Service) LoadDone(ctx context.Context) (View, error) {
 	sch, err := s.Schema(ctx, SchemaMaxAge)
 	if err != nil {

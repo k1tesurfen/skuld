@@ -26,13 +26,15 @@ const (
 	FieldPrio     Field = "prio"
 )
 
-// Undo restores one property of a task to its value before a write.
+// Undo restores one property of a task to its value before a write, or (Restore) brings a
+// deleted task back from the trash.
 type Undo struct {
-	TaskID string    `json:"task_id"`
-	PropID string    `json:"prop_id"`
-	Value  any       `json:"value"`
-	Label  string    `json:"label"` // what was done, e.g. "Marked Erledigt"
-	At     time.Time `json:"at"`
+	TaskID  string    `json:"task_id"`
+	PropID  string    `json:"prop_id,omitempty"`
+	Value   any       `json:"value,omitempty"`
+	Restore bool      `json:"restore,omitempty"`
+	Label   string    `json:"label"` // what was done, e.g. "Marked Erledigt"
+	At      time.Time `json:"at"`
 }
 
 // UndoWindow is how long an undo is offered.
@@ -136,18 +138,60 @@ func (s *Service) SetStatus(ctx context.Context, t Task, optionID string) (Task,
 	return s.Set(ctx, t, FieldStatus, c, label)
 }
 
-// MarkDone sets the configured Erledigt status.
+// MarkDone sets the configured done status.
 func (s *Service) MarkDone(ctx context.Context, t Task) (Task, Undo, error) {
 	return s.SetStatus(ctx, t, s.Cfg.Status.Done)
 }
 
-// ApplyUndo writes the old value back.
+// ApplyUndo writes the old value back (or restores a deleted task).
 func (s *Service) ApplyUndo(ctx context.Context, u Undo) (Task, error) {
+	if u.Restore {
+		return s.Restore(ctx, u.TaskID)
+	}
 	sch, err := s.Schema(ctx, SchemaMaxAge)
 	if err != nil {
 		return Task{}, err
 	}
 	return s.write(ctx, sch, u.TaskID, u.PropID, u.Value)
+}
+
+// Delete moves a task to Notion's trash (restorable there for 30 days, or with the returned
+// undo) and drops it from the cache. Its word stays reserved for 14 days, so it still resolves.
+func (s *Service) Delete(ctx context.Context, t Task) (Undo, error) {
+	if _, err := s.API.SetTrash(ctx, t.ID, true); err != nil {
+		return Undo{}, err
+	}
+	err := s.updateCache(func(c *Cache) {
+		c.Open, c.Done = remove(c.Open, t.ID), remove(c.Done, t.ID)
+		delete(c.Pages, t.ID)
+	})
+	if err != nil {
+		return Undo{}, err
+	}
+	err = s.Store.Update(func(st *store.State) error {
+		if st.Handles != nil {
+			st.Handles.MarkGone(t.ID, s.now())
+		}
+		if st.Focus == t.ID {
+			st.Focus = ""
+		}
+		return nil
+	})
+	return Undo{TaskID: t.ID, Restore: true, Label: "Deleted " + t.Title, At: s.now()}, err
+}
+
+// Restore brings a task back from the trash and into the cache.
+func (s *Service) Restore(ctx context.Context, id string) (Task, error) {
+	sch, err := s.Schema(ctx, SchemaMaxAge)
+	if err != nil {
+		return Task{}, err
+	}
+	p, err := s.API.SetTrash(ctx, id, false)
+	if err != nil {
+		return Task{}, err
+	}
+	t := FromPage(sch, p)
+	return t, s.store(t, p)
 }
 
 // write PATCHes one property and updates cache and state with the returned page.

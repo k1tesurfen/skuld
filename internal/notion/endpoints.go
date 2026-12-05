@@ -98,6 +98,13 @@ func (c *Client) UpdatePage(ctx context.Context, id string, props map[string]any
 	return p, err
 }
 
+// SetTrash moves a page to the trash (true) or restores it (false).
+func (c *Client) SetTrash(ctx context.Context, id string, trash bool) (Page, error) {
+	var p Page
+	err := c.do(ctx, http.MethodPatch, "/pages/"+url.PathEscape(id), map[string]any{"in_trash": trash}, &p)
+	return p, err
+}
+
 // CreatePage creates a page in a data source.
 func (c *Client) CreatePage(ctx context.Context, dataSource string, props map[string]any) (Page, error) {
 	var p Page

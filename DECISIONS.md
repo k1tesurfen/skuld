@@ -104,3 +104,11 @@ turned out wrong). One line each: decision — reason.
 - Key letters in hints use ANSI 7 (#C8C8C8) — ANSI 5 is the same #787878 as the muted descriptions.
 - Headings (Notion headings, help and picker sections) are bold in the normal text colour — ANSI 4 is now the quiet grey.
 - `skuld ls` / `show` use the TUI hierarchy: title in ANSI 6 (#C8C8C8, bold), project in ANSI 4.
+
+## Polish round 3 (before main)
+
+- Delete = Notion's trash (`in_trash`), with `D` in the TUI and `skuld rm` — no confirmation, like `d`: the 10-second undo (`u`, or `skuld rm --undo <word>`) restores it, and Notion keeps it in the trash for 30 days.
+- A deleted task keeps its word for 14 days like a done one — so `skuld rm --undo otter` works.
+- skuld's own chrome has no emoji either: callouts get a `▌` bar instead of their icon, images and files read `image · caption`, links/pages/databases are labelled with words. Emoji typed into page text stay — that's the author's content.
+- UI text is English: the done group is "done" ("Showing done tasks…", "+ done") — a German status name doesn't take a plural; a single task's status still shows its Notion name ("Marked Erledigt").
+- "edited … by" is shown only when a person made the last edit — every skuld write is signed by the token's bot, which made the line noise.

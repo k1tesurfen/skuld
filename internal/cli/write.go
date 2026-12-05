@@ -13,7 +13,7 @@ import (
 	"github.com/k1tesurfen/skuld/internal/tasks"
 )
 
-func init() { commands = append(commands, addCmd, statusCmd, doneCmd, focusCmd, nowCmd) }
+func init() { commands = append(commands, addCmd, statusCmd, doneCmd, rmCmd, focusCmd, nowCmd) }
 
 // label is "otter · Title" for messages.
 func label(v tasks.View, t tasks.Task) string {
@@ -141,7 +141,7 @@ func pickStatus(opts []schema.StatusOption, current string) (schema.StatusOption
 func doneCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "done <task>",
-		Short: "Mark a task Erledigt",
+		Short: "Mark a task done",
 		Args:  cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			svc, err := newService()
@@ -172,6 +172,63 @@ func doneCmd() *cobra.Command {
 			return nil
 		},
 	}
+}
+
+func rmCmd() *cobra.Command {
+	var undo bool
+	cmd := &cobra.Command{
+		Use:     "rm <task>",
+		Aliases: []string{"delete"},
+		Short:   "Delete a task (moves it to Notion's trash; --undo brings it back)",
+		Args:    cobra.MinimumNArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			svc, err := newService()
+			if err != nil {
+				return err
+			}
+			ref := strings.Join(args, " ")
+			if undo {
+				v, err := svc.View()
+				if err != nil {
+					return err
+				}
+				m, err := v.Resolve(ref) // the word stays reserved for 14 days
+				if err != nil || m.ID == "" {
+					return fmt.Errorf("%q: give the word or the Notion page ID of the deleted task", ref)
+				}
+				t, err := svc.Restore(cmd.Context(), m.ID)
+				if err != nil {
+					return err
+				}
+				v, _ = svc.View()
+				if flags.json {
+					return printJSON(toJSON(v, t))
+				}
+				fmt.Printf("%s %s\n", outOK.Render("Restored:"), label(v, t))
+				return nil
+			}
+			t, err := resolve(cmd.Context(), svc, ref)
+			if err != nil {
+				return err
+			}
+			v, _ := svc.View()
+			again := v.Handles.Word(t.ID)
+			if again == "" {
+				again = t.ID
+			}
+			if _, err := svc.Delete(cmd.Context(), t); err != nil {
+				return err
+			}
+			if flags.json {
+				return printJSON(toJSON(v, t))
+			}
+			fmt.Printf("%s %s\n", outOK.Render("Deleted:"), label(v, t))
+			fmt.Println(outMuted.Render("Undo: skuld rm --undo " + again))
+			return nil
+		},
+	}
+	cmd.Flags().BoolVar(&undo, "undo", false, "restore a deleted task from the trash")
+	return cmd
 }
 
 func focusCmd() *cobra.Command {

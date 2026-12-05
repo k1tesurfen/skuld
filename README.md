@@ -14,7 +14,7 @@ Your Notion tasks in the terminal: one calm list, one task at a time.
 
 skuld shows the tasks assigned to you in a shared Notion database: newest first, with the
 task's details and page content right next to the list. You can change a task's status, edit
-its fields, add tasks and notes, and tick off to-dos without opening Notion. A small watcher
+its fields, add, delete and annotate tasks, and tick off to-dos without opening Notion. A small watcher
 tells you when a new task lands on your plate.
 
 It is built to be **quiet**: one list, one detail view, no boards, no planning screens. Due
@@ -24,7 +24,7 @@ dates are shown, but they never drive the interface.
 ╭─ Tasks (12) ───────────────────╮╭─ Info ──────────────────────────────╮
 │ ★  otter ◐ Anpassungen Logo    ││ Anpassungen Logo                    │
 │  • maple ○ RETAINER gms-fräsen ││ STEG – Digitale Maßnahmen           │
-│    cedar ○ Doku für Benutzer   ││ ◐ In Arbeit 💪🏻 · due Fri 12 Dec     │
+│    cedar ○ Doku für Benutzer   ││ ◐ In Arbeit · due Fri 12 Dec        │
 │    quill ◐ Feedback Kunde X    ││ assignees Mia, Alex · lead Sam      │
 │                                │╰─────────────────────────────────────╯
 │                                │╭─ Content ───────────────────────────╮
@@ -32,7 +32,7 @@ dates are shown, but they never drive the interface.
 │                                ││ ☐ Primärfarbe prüfen                │
 │                                ││ ☑ Entwurf v2                        │
 ╰────────────────────────────────╯╰─────────────────────────────────────╯
- updated 14:05 · Marked Erledigt ✔️ u undo
+ updated 14:05 · Marked Erledigt u undo
  j/k move · f focus · s status · d done · a add · e edit · n note · ? help
 ```
 
@@ -43,7 +43,8 @@ dates are shown, but they never drive the interface.
 | **Instant start** | The TUI opens from a local cache and refreshes in the background. |
 | **One focus task** | A local marker for the task you're on: highlighted, pinned on top, printed by `skuld now`. |
 | **Word handles** | Every open task gets a short word (`otter`), so `skuld done otter` just works. |
-| **Undo** | Every status or field change can be undone for 10 seconds with `u`. |
+| **Undo** | Every status or field change, and every delete, can be undone for 10 seconds with `u`. |
+| **No emoji** | Status and prio names are shown as plain text, without Notion's emoji. |
 | **New-task dot** | A `•` marks tasks you haven't looked at yet. |
 | **Notifications** | A toast when a new task is assigned to you, and an hourly nudge when no focus is set. |
 | **Rename-proof** | Properties and status options are stored by ID, so renaming them in Notion breaks nothing. |
@@ -86,8 +87,9 @@ skuld ls                      # my open tasks, newest first
 skuld ls --all                # … plus the 100 newest done ones
 skuld show otter              # fields and rendered page content
 skuld add Call the printer    # new task: default status, assigned to me, me as lead
-skuld status otter arbeit     # loose match → "In Arbeit 💪🏻"; no status → picker
+skuld status otter arbeit     # loose match → "In Arbeit"; no status → picker
 skuld done otter              # mark done (prints how to undo)
+skuld rm otter                # delete: to Notion's trash · `skuld rm --undo otter`
 skuld focus otter             # set the focus task · `skuld focus --clear`
 skuld now                     # "otter · Logo anpassen" for your prompt; exit 1 if none
 ```
@@ -105,6 +107,7 @@ Words stay with their task until 14 days after it is done. Every command takes `
 | `f` | set / clear the focus task (local only, never written to Notion) |
 | `s` | change the status |
 | `d` | mark done, `u` undoes it within 10 s |
+| `D` | delete (moves it to Notion's trash), `u` brings it back within 10 s |
 | `e` | edit title, project, assignees, lead, due date, prio |
 | `n` | append a note to the page (one paragraph per line, `ctrl+s` saves) |
 | `a` | add a task |

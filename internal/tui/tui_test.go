@@ -193,6 +193,23 @@ func TestDoneAndUndo(t *testing.T) {
 	}
 }
 
+func TestDeleteAndUndo(t *testing.T) {
+	e := newEnv(t)
+	e.do(e.m.Init())
+	gamma := e.sel()
+	e.press("D")
+	if !strings.Contains(e.view(), "Tasks (2)") || !e.fake.Page(gamma.ID).InTrash {
+		t.Fatalf("not deleted:\n%s", e.view())
+	}
+	if v := e.view(); !strings.Contains(v, "Deleted Gamma task") || !strings.Contains(v, "u undo") {
+		t.Errorf("no undo bar:\n%s", v)
+	}
+	e.press("u")
+	if e.fake.Page(gamma.ID).InTrash || !strings.Contains(e.view(), "Tasks (3)") || e.sel().ID != gamma.ID {
+		t.Error("undo didn't restore and select the task")
+	}
+}
+
 func TestStatusPicker(t *testing.T) {
 	e := newEnv(t)
 	e.do(e.m.Init())

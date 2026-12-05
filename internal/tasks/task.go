@@ -176,6 +176,10 @@ func (v View) UserName(id string) string {
 	return "someone"
 }
 
+// EditedByPerson reports whether a person (not a bot, e.g. skuld's own token) made the last
+// edit. Only people are harvested into Users.
+func (v View) EditedByPerson(t Task) bool { return v.Users[t.EditedBy] != "" }
+
 // Names returns the names of people, comma-separated.
 func Names(people []Person) string {
 	var out []string

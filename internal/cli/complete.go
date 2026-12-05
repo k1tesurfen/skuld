@@ -11,7 +11,7 @@ import (
 func setupCompletion(root *cobra.Command) {
 	for _, c := range root.Commands() {
 		switch c.Name() {
-		case "show", "done", "focus":
+		case "show", "done", "rm", "focus":
 			c.ValidArgsFunction = firstArg(completeTasks)
 		case "status":
 			c.ValidArgsFunction = func(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
