@@ -109,7 +109,7 @@ func TestAddStatusDoneFocusNow(t *testing.T) {
 	}
 
 	out, _, code = skuld(t, "done", w)
-	if code != 0 || !strings.Contains(out, "Erledigt") || !strings.Contains(out, `Undo: skuld status `+w+` "In Arbeit 💪🏻"`) {
+	if code != 0 || !strings.Contains(out, "Erledigt") || !strings.Contains(out, `Undo: skuld status `+w+` "In Arbeit"`) {
 		t.Fatalf("done (%d): %s", code, out)
 	}
 	if fake.Page(id).Properties["Status"].Status.ID != fakenotion.OptDone {

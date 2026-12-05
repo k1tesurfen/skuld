@@ -5,6 +5,7 @@ import (
 	"net/url"
 	"strings"
 	"time"
+	"unicode"
 )
 
 // DecodeID URL-decodes a property ID as returned by the API ("MW%7DA" → "MW}A").
@@ -288,3 +289,25 @@ func (b Block) MarshalJSON() ([]byte, error) {
 
 // Plain returns the block's text.
 func (b Block) Plain() string { return Plain(b.Content.RichText) }
+
+// Label is the option's name without emoji (see NoEmoji), for display. Filters still need Name.
+func (o Option) Label() string { return NoEmoji(o.Name) }
+
+// NoEmoji drops emoji from s ("🚧 In Arbeit" → "In Arbeit") and tidies the spaces left behind.
+// Go has no Emoji property, so it drops pictographic symbols (So from U+2000 up, which keeps
+// © and °) plus the joiners, variation selectors, keycaps, skin tones and tags emoji are built from.
+func NoEmoji(s string) string {
+	var b strings.Builder
+	for _, r := range s {
+		switch {
+		case r == 0x200D, r == 0x20E3, r >= 0xFE00 && r <= 0xFE0F, r >= 0x1F3FB && r <= 0x1F3FF,
+			r >= 0xE0020 && r <= 0xE007F, unicode.Is(unicode.So, r) && r >= 0x2000:
+			continue
+		}
+		b.WriteRune(r)
+	}
+	if out := strings.Join(strings.Fields(b.String()), " "); out != "" {
+		return out
+	}
+	return s // nothing but emoji: better than an empty label
+}

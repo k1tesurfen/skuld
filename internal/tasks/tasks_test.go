@@ -41,7 +41,7 @@ func TestRefreshListsMyOpenTasksNewestFirst(t *testing.T) {
 		t.Fatalf("open = %+v", v.Open)
 	}
 	tk := v.Open[0]
-	if tk.StatusName != "In Arbeit 💪🏻" || tk.Kind != schema.KindProgress {
+	if tk.StatusName != "In Arbeit" || tk.Kind != schema.KindProgress {
 		t.Errorf("status %q kind %v", tk.StatusName, tk.Kind)
 	}
 	if got := v.ProjectNames(tk); len(got) != 1 || got[0] != "Website relaunch" {
@@ -145,7 +145,7 @@ func TestEditFields(t *testing.T) {
 	}
 	c = tk
 	c.PrioID = fakenotion.OptQuick
-	if tk, _, err = svc.Set(ctx, tk, FieldPrio, c, "Prio"); err != nil || tk.PrioName != "schnell ⚡" {
+	if tk, _, err = svc.Set(ctx, tk, FieldPrio, c, "Prio"); err != nil || tk.PrioName != "schnell" {
 		t.Fatalf("prio: %v %q", err, tk.PrioName)
 	}
 	c = tk

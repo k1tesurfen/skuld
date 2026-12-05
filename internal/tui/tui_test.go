@@ -173,7 +173,7 @@ func TestDoneAndUndo(t *testing.T) {
 	if e.fake.Page(gamma.ID).Properties["Status"].Status.ID != fakenotion.OptDone {
 		t.Fatal("not written")
 	}
-	if v := e.view(); !strings.Contains(v, "Marked Erledigt ✔️") || !strings.Contains(v, "u undo") {
+	if v := e.view(); !strings.Contains(v, "Marked Erledigt") || !strings.Contains(v, "u undo") {
 		t.Errorf("no undo bar:\n%s", v)
 	}
 	e.press("u")

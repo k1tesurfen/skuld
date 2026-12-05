@@ -177,8 +177,8 @@ func login(ctx context.Context, dataSource string) error {
 	row("drive", s.Drive)
 	def, _ := s.StatusByID(s.DefaultNew)
 	done, _ := s.StatusByID(s.Done)
-	fmt.Fprintf(w, "  %s\t%s\n", outHead.Render("new tasks"), def.Name)
-	fmt.Fprintf(w, "  %s\t%s\n", outHead.Render("done"), done.Name)
+	fmt.Fprintf(w, "  %s\t%s\n", outHead.Render("new tasks"), def.Label())
+	fmt.Fprintf(w, "  %s\t%s\n", outHead.Render("done"), done.Label())
 	w.Flush()
 	fmt.Println()
 	if !a.yes("Save this?") {

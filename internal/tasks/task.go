@@ -50,7 +50,7 @@ func FromPage(s schema.Schema, p notion.Page) Task {
 		Edited: p.LastEditedTime, EditedBy: p.LastEditedBy.ID,
 	}
 	if v, _, ok := p.Prop(s.Status.ID); ok && v.Status != nil {
-		t.StatusID, t.StatusName, t.StatusColor = v.Status.ID, v.Status.Name, v.Status.Color
+		t.StatusID, t.StatusName, t.StatusColor = v.Status.ID, notion.NoEmoji(v.Status.Name), v.Status.Color
 		if o, ok := s.StatusByID(v.Status.ID); ok {
 			t.Kind = o.Kind
 		}
@@ -62,7 +62,7 @@ func FromPage(s schema.Schema, p notion.Page) Task {
 		}
 	}
 	if v, _, ok := p.Prop(s.Prio.ID); ok && s.Prio.ID != "" && v.Select != nil {
-		t.PrioID, t.PrioName = v.Select.ID, v.Select.Name
+		t.PrioID, t.PrioName = v.Select.ID, notion.NoEmoji(v.Select.Name)
 	}
 	people := func(id string) []Person {
 		var out []Person

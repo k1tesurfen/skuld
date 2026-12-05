@@ -43,6 +43,7 @@ turned out wrong). One line each: decision — reason.
 - Title matching: all query words as substrings first, fuzzy only as a fallback — "logo" shouldn't fuzzily match unrelated titles when exact hits exist.
 - Several matches: a picker on a terminal, otherwise an error listing the candidates with their words — scripts never block on a prompt.
 - Status input is matched ignoring emoji, case and spaces (exact → prefix → substring → fuzzy; "done" = Complete group) — the option names carry emoji.
+- Status and Prio names are shown without emoji (`notion.NoEmoji`), everywhere. Notion filters still send the raw name, which they need.
 - `skuld done` prints an undo hint (`skuld status <word> "<old status>"`) — the CLI has no 10-second undo bar.
 - `skuld now` and shell completion read only local files and never touch the Keychain — they run in prompts and on Tab.
 - `skuld focus` refuses tasks that aren't in my open list — the focus is cleared automatically once a task leaves that list anyway.

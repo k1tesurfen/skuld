@@ -64,7 +64,7 @@ func completeStatuses() ([]string, cobra.ShellCompDirective) {
 	}
 	var out []string
 	for _, o := range v.Schema.Statuses {
-		out = append(out, o.Name+"\t"+o.Group)
+		out = append(out, o.Label()+"\t"+o.Group)
 	}
 	return out, cobra.ShellCompDirectiveNoFileComp | cobra.ShellCompDirectiveKeepOrder
 }

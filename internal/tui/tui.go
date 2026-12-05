@@ -620,7 +620,9 @@ func (m *model) setStatus(t tasks.Task, optionID string) tea.Cmd {
 		return nil
 	}
 	if o, ok := m.view.Schema.StatusByID(optionID); ok {
-		m.optimistic(t.ID, func(x *tasks.Task) { x.StatusID, x.StatusName, x.StatusColor, x.Kind = o.ID, o.Name, o.Color, o.Kind })
+		m.optimistic(t.ID, func(x *tasks.Task) {
+			x.StatusID, x.StatusName, x.StatusColor, x.Kind = o.ID, o.Label(), o.Color, o.Kind
+		})
 	}
 	return m.write(func(ctx context.Context) wroteMsg {
 		_, u, err := m.svc.SetStatus(ctx, t, optionID)
@@ -723,7 +725,7 @@ func (m *model) addPopup() popup {
 func (m *model) defaultStatusName() string {
 	if m.view.Schema != nil {
 		if o, ok := m.view.Schema.StatusByID(m.view.Schema.DefaultNew); ok {
-			return o.Name
+			return o.Label()
 		}
 	}
 	return "default"
@@ -741,7 +743,7 @@ func (m *model) statusPopup(t tasks.Task) popup {
 			group = o.Group
 			items = append(items, pickItem{label: group, header: true})
 		}
-		items = append(items, pickItem{label: blocks.StatusGlyph(o.Kind, o.Color) + " " + o.Name, value: o.ID, checked: o.ID == t.StatusID})
+		items = append(items, pickItem{label: blocks.StatusGlyph(o.Kind, o.Color) + " " + o.Label(), value: o.ID, checked: o.ID == t.StatusID})
 	}
 	return newPicker("Status · "+clip(t.Title, 40), items, false, func(v []string) tea.Cmd { return m.setStatus(t, v[0]) })
 }
@@ -811,14 +813,14 @@ func (m *model) fieldPopup(t tasks.Task, f tasks.Field) popup {
 	case tasks.FieldPrio:
 		items := []pickItem{{label: "none", value: "", checked: t.PrioID == ""}}
 		for _, o := range m.view.Schema.Prios {
-			items = append(items, pickItem{label: o.Name, value: o.ID, checked: o.ID == t.PrioID})
+			items = append(items, pickItem{label: o.Label(), value: o.ID, checked: o.ID == t.PrioID})
 		}
 		return newPicker("Prio", items, false, func(v []string) tea.Cmd {
 			c.PrioID = v[0]
 			c.PrioName = ""
 			for _, o := range m.view.Schema.Prios {
 				if o.ID == v[0] {
-					c.PrioName = o.Name
+					c.PrioName = o.Label()
 				}
 			}
 			return m.set(t, f, c, "Prio "+orNone(c.PrioName))

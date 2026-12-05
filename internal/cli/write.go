@@ -55,7 +55,7 @@ func statusCmd() *cobra.Command {
 		Use:   "status <task> [status]",
 		Short: "Change the status ('arbeit', 'feedback', …); picker if omitted",
 		Long: `Sets the Notion status of a task. The status is matched loosely: "arbeit" finds
-"In Arbeit 💪🏻", "feedback" finds "Feedback warten 🫷🏻". Without a status, a picker opens.
+"In Arbeit", "feedback" finds "Feedback warten". Without a status, a picker opens.
 <task> is a word, a Notion URL or ID, or a unique part of the title (quote titles with spaces).`,
 		Args: cobra.RangeArgs(1, 2),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -88,7 +88,7 @@ func statusCmd() *cobra.Command {
 				return err
 			}
 			if opt.ID == t.StatusID {
-				fmt.Printf("Already %s.\n", opt.Name)
+				fmt.Printf("Already %s.\n", opt.Label())
 				return nil
 			}
 			old := t.StatusName
@@ -109,7 +109,7 @@ func statusCmd() *cobra.Command {
 func statusNames(opts []schema.StatusOption) string {
 	var n []string
 	for _, o := range opts {
-		n = append(n, o.Name)
+		n = append(n, o.Label())
 	}
 	return strings.Join(n, ", ")
 }
@@ -120,7 +120,7 @@ func pickStatus(opts []schema.StatusOption, current string) (schema.StatusOption
 	}
 	var hopts []huh.Option[string]
 	for _, o := range opts {
-		l := o.Name + "  " + outMuted.Render(o.Group)
+		l := o.Label() + "  " + outMuted.Render(o.Group)
 		if o.ID == current {
 			l += outMuted.Render(" · current")
 		}

@@ -31,7 +31,7 @@ type Undo struct {
 	TaskID string    `json:"task_id"`
 	PropID string    `json:"prop_id"`
 	Value  any       `json:"value"`
-	Label  string    `json:"label"` // what was done, e.g. "Marked Erledigt ✔️"
+	Label  string    `json:"label"` // what was done, e.g. "Marked Erledigt"
 	At     time.Time `json:"at"`
 }
 
@@ -129,9 +129,9 @@ func (s *Service) SetStatus(ctx context.Context, t Task, optionID string) (Task,
 	}
 	c := t
 	c.StatusID = optionID
-	label := "Status " + o.Name
+	label := "Status " + o.Label()
 	if o.Kind == schema.KindDone {
-		label = "Marked " + o.Name
+		label = "Marked " + o.Label()
 	}
 	return s.Set(ctx, t, FieldStatus, c, label)
 }
